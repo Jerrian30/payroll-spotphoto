@@ -36,4 +36,9 @@ class Employee extends Model
 {
     return $this->hasMany(Payroll::class);
 }
+
+public function eomScores(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(EomScore::class);
+}
 }

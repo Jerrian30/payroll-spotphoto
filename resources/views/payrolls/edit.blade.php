@@ -145,6 +145,28 @@
                            class="field">
                 </div>
 
+
+<div>
+    <label class="block text-sm text-slate-300 mb-2">
+        Total Menit Keterlambatan
+    </label>
+
+    <input
+        type="number"
+        name="late_minutes"
+        min="0"
+        value="{{ old('late_minutes', $payroll->late_minutes ?? 0) }}"
+        required
+        class="field"
+        placeholder="Contoh: 45"
+    >
+
+    <p class="text-xs text-slate-400 mt-1">
+        Total akumulasi keterlambatan selama satu bulan.
+    </p>
+</div>
+
+
             </div>
         </section>
 
@@ -177,7 +199,7 @@
 
                     <div>
                         <label class="block text-sm text-slate-300 mb-2">
-                            Hari Libur
+                            Tidak Masuk
                         </label>
 
                         <input type="number"
@@ -244,7 +266,7 @@
 
                     <div>
                         <label class="block text-sm text-slate-300 mb-2">
-                            Hari Libur
+                            Tidak Masuk
                         </label>
 
                         <input type="number"

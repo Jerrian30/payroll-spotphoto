@@ -27,6 +27,7 @@ class Payroll extends Model
         'net_amount',
         'sanction_amount',
         'status',
+        'late_minutes',
         
     ];
 

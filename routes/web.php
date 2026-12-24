@@ -6,6 +6,7 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\PositionController;
 use App\Http\Controllers\BusinessUnitController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\EomController;
 
 Route::get('/', function () {
     return view('dashboard.index');
@@ -37,3 +38,10 @@ Route::get(
     '/payrolls/{payroll}/pdf',
     [PayrollController::class, 'pdf']
 )->name('payrolls.pdf');
+
+// Employee of the Month
+Route::get('/eom', [EomController::class, 'index'])
+    ->name('eom.index');
+
+Route::post('/eom/scores', [EomController::class, 'store'])
+    ->name('eom.scores.store');

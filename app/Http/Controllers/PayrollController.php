@@ -77,6 +77,7 @@ class PayrollController extends Controller
             $calculation
         ) {
             $payroll = Payroll::create([
+                'late_minutes' => $validated['late_minutes'],
                 'employee_id' => $employee->id,
                 'period_month' => $validated['period_month'],
                 'period_year' => $validated['period_year'],
@@ -200,6 +201,7 @@ class PayrollController extends Controller
             $calculation
         ) {
             $payroll->update([
+                'late_minutes' => $validated['late_minutes'],
                 'employee_id' => $employee->id,
                 'period_month' => $validated['period_month'],
                 'period_year' => $validated['period_year'],
@@ -300,6 +302,7 @@ class PayrollController extends Controller
 
             'weekday_holidays' => 'required|integer|min:0',
             'weekend_holidays' => 'required|integer|min:0',
+            'late_minutes' => 'required|integer|min:0',
 
             'items' => 'nullable|array',
             'items.*.type' => 'required|in:earning,deduction,sanction',
