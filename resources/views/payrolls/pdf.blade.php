@@ -8,6 +8,9 @@
     $deductions = $payroll->items->where('type', 'deduction');
     $sanctions = $payroll->items->where('type', 'sanction');
 
+    $advanceAmount = (int) ($payroll->advance_amount ?? 0);
+    $remainingSalary = (int) $payroll->net_amount - $advanceAmount;
+
     $formatRupiah = fn ($amount) => 'Rp ' . number_format($amount, 0, ',', '.');
 
     $period = \Carbon\Carbon::create(
@@ -153,6 +156,23 @@ body {
     font-size: 19px;
     font-weight: bold;
     margin-top: 3px;
+}
+
+.payment-summary {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 5px;
+}
+
+.payment-summary td {
+    padding: 6px 8px;
+    border: 1px solid #dce3ec;
+}
+
+.payment-summary .remaining-row {
+    background: #e0f2fe;
+    color: #075985;
+    font-weight: bold;
 }
 
 .note {
@@ -447,6 +467,22 @@ body {
             {{ $formatRupiah($payroll->net_amount) }}
         </div>
     </div>
+
+    <table class="payment-summary">
+        <tr>
+            <td>Gaji Sudah Diambil</td>
+            <td class="right deduction">
+                {{ $formatRupiah($advanceAmount) }}
+            </td>
+        </tr>
+
+        <tr class="remaining-row">
+            <td>Sisa Gaji yang Harus Dibayarkan</td>
+            <td class="right">
+                {{ $formatRupiah($remainingSalary) }}
+            </td>
+        </tr>
+    </table>
 
     {{-- TANDA TANGAN --}}
     <table class="signature">

@@ -7,10 +7,10 @@ use App\Http\Controllers\PositionController;
 use App\Http\Controllers\BusinessUnitController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\EomController;
+use App\Http\Controllers\DashboardController;
 
-Route::get('/', function () {
-    return view('dashboard.index');
-})->name('dashboard');
+Route::get('/', [DashboardController::class, 'index'])
+    ->name('dashboard');
 
 // Data karyawan
 Route::resource('employees', EmployeeController::class);

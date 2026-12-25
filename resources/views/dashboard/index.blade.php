@@ -6,176 +6,394 @@
 
 @section('content')
 
-<div class="space-y-7">
+@php
+    $monthNames = [
+        1 => 'Januari',
+        2 => 'Februari',
+        3 => 'Maret',
+        4 => 'April',
+        5 => 'Mei',
+        6 => 'Juni',
+        7 => 'Juli',
+        8 => 'Agustus',
+        9 => 'September',
+        10 => 'Oktober',
+        11 => 'November',
+        12 => 'Desember',
+    ];
 
-    <!-- PAGE TITLE -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    $formatRupiah = fn ($amount) =>
+        'Rp ' . number_format($amount ?? 0, 0, ',', '.');
+
+    // Total uang muka dan sisa gaji dihitung dari data payroll sesuai filter dashboard.
+    $totalSudahDiambil = $payrolls->sum(fn ($payroll) => (int) ($payroll->advance_amount ?? 0));
+    $totalSisaGaji = $payrolls->sum(fn ($payroll) =>
+        max(0, (int) $payroll->net_amount - (int) ($payroll->advance_amount ?? 0))
+    );
+@endphp
+
+<div class="space-y-6">
+
+    {{-- HEADER --}}
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+
         <div>
             <h1 class="text-2xl font-bold text-white">
                 Dashboard Payroll
             </h1>
-            <p class="text-sm text-slate-400 mt-1">
-                Monitoring penggajian karyawan SpotPhoto.
+
+            <p class="text-sm text-slate-400 mt-2">
+                Ringkasan dan monitoring penggajian karyawan SpotPhoto.
             </p>
         </div>
 
-        <!-- FILTER INSTANSI -->
-        <div>
-            <select id="filterInstansi"
-                class="bg-slate-800 text-white border border-slate-700 rounded-lg px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+        {{-- FILTER --}}
+        <form method="GET"
+              action="{{ route('dashboard') }}"
+              class="flex flex-wrap items-center gap-3">
 
-                <option value="all">Semua Instansi</option>
-                <option value="spot1">SpotPhoto 1</option>
-                <option value="spot2">SpotPhoto 2</option>
+            <select name="unit"
+                class="bg-slate-800 text-white border border-slate-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500">
+
+                <option value="all">Semua Unit Bisnis</option>
+
+                @foreach ($businessUnits as $unit)
+                    <option value="{{ $unit->id }}"
+                        {{ (string) $unitId === (string) $unit->id ? 'selected' : '' }}>
+                        {{ $unit->name }}
+                    </option>
+                @endforeach
 
             </select>
-        </div>
-    </div>
 
-    <!-- STATISTICS -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <input
+                type="number"
+                name="year"
+                value="{{ $year }}"
+                min="2020"
+                max="2100"
+                class="w-28 bg-slate-800 text-white border border-slate-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500"
+            >
 
-        <!-- TOTAL GAJI -->
-        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
-            <div class="flex justify-between items-center">
-                <span class="text-sm text-slate-500">Total Gaji Keseluruhan</span>
+            <button type="submit"
+                class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-3 rounded-lg text-sm font-semibold transition">
+                Terapkan
+            </button>
 
-                <div class="bg-blue-50 text-blue-600 p-2 rounded-lg">
-                    <i data-lucide="wallet"></i>
-                </div>
-            </div>
-
-            <h2 id="totalGaji"
-                class="text-2xl font-bold mt-4 text-slate-900">
-                Rp 0
-            </h2>
-
-            <p class="text-xs text-slate-400 mt-2">
-                Total gaji bersih
-            </p>
-        </div>
-
-        <!-- BELUM DIBAYAR -->
-        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
-            <div class="flex justify-between items-center">
-                <span class="text-sm text-slate-500">Belum Dibayarkan</span>
-
-                <div class="bg-orange-50 text-orange-600 p-2 rounded-lg">
-                    <i data-lucide="clock"></i>
-                </div>
-            </div>
-
-            <h2 id="belumDibayar"
-                class="text-2xl font-bold mt-4 text-slate-900">
-                Rp 0
-            </h2>
-
-            <p class="text-xs text-slate-400 mt-2">
-                Sisa kewajiban pembayaran
-            </p>
-        </div>
-
-        <!-- TOTAL POTONGAN -->
-        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
-            <div class="flex justify-between items-center">
-                <span class="text-sm text-slate-500">Total Potongan</span>
-
-                <div class="bg-red-50 text-red-600 p-2 rounded-lg">
-                    <i data-lucide="trending-down"></i>
-                </div>
-            </div>
-
-            <h2 id="totalPotongan"
-                class="text-2xl font-bold mt-4 text-slate-900">
-                Rp 0
-            </h2>
-
-            <p class="text-xs text-slate-400 mt-2">
-                Sanksi dan potongan karyawan
-            </p>
-        </div>
-
-        <!-- JUMLAH KARYAWAN -->
-        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
-            <div class="flex justify-between items-center">
-                <span class="text-sm text-slate-500">Jumlah Karyawan</span>
-
-                <div class="bg-green-50 text-green-600 p-2 rounded-lg">
-                    <i data-lucide="users"></i>
-                </div>
-            </div>
-
-            <h2 id="jumlahKaryawan"
-                class="text-2xl font-bold mt-4 text-slate-900">
-                0
-            </h2>
-
-            <p class="text-xs text-slate-400 mt-2">
-                Karyawan aktif
-            </p>
-        </div>
+        </form>
 
     </div>
 
-    <!-- CHART -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
 
-        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
+    {{-- KPI CARDS --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-5">
+
+        {{-- TOTAL GAJI --}}
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-sm text-slate-400">
+                        Total Gaji Bersih
+                    </p>
+                </div>
+
+                <div class="bg-blue-500/10 text-blue-400 p-3 rounded-lg">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-bold text-white mt-5">
+                {{ $formatRupiah($totalGaji) }}
+            </h2>
+
+            <p class="text-xs text-slate-500 mt-2">
+                Total payroll tahun {{ $year }}
+            </p>
+
+        </div>
+
+
+        {{-- GAJI SUDAH DIAMBIL --}}
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+
+            <div class="flex justify-between items-center">
+                <p class="text-sm text-slate-400">
+                    Gaji Sudah Diambil
+                </p>
+
+                <div class="bg-amber-500/10 text-amber-400 p-3 rounded-lg">
+                    <i data-lucide="hand-coins" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-bold text-amber-300 mt-5">
+                {{ $formatRupiah($totalSudahDiambil) }}
+            </h2>
+
+            <p class="text-xs text-slate-500 mt-2">
+                Akumulasi uang muka payroll
+            </p>
+
+        </div>
+
+        {{-- SISA GAJI --}}
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+
+            <div class="flex justify-between items-center">
+                <p class="text-sm text-slate-400">
+                    Sisa Gaji Dibayarkan
+                </p>
+
+                <div class="bg-cyan-500/10 text-cyan-400 p-3 rounded-lg">
+                    <i data-lucide="wallet-cards" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-bold text-cyan-300 mt-5">
+                {{ $formatRupiah($totalSisaGaji) }}
+            </h2>
+
+            <p class="text-xs text-slate-500 mt-2">
+                Gaji bersih setelah uang muka
+            </p>
+
+        </div>
+
+
+        {{-- JUMLAH SLIP --}}
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+
+            <div class="flex justify-between items-center">
+                <p class="text-sm text-slate-400">
+                    Jumlah Slip Payroll
+                </p>
+
+                <div class="bg-orange-500/10 text-orange-400 p-3 rounded-lg">
+                    <i data-lucide="files" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-bold text-white mt-5">
+                {{ number_format($payrolls->count(), 0, ',', '.') }}
+            </h2>
+
+            <p class="text-xs text-slate-500 mt-2">
+                Slip gaji pada periode terpilih
+            </p>
+
+        </div>
+
+
+        {{-- POTONGAN --}}
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+
+            <div class="flex justify-between items-center">
+                <p class="text-sm text-slate-400">
+                    Total Potongan
+                </p>
+
+                <div class="bg-red-500/10 text-red-400 p-3 rounded-lg">
+                    <i data-lucide="trending-down" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-bold text-white mt-5">
+                {{ $formatRupiah($totalPotongan) }}
+            </h2>
+
+            <p class="text-xs text-slate-500 mt-2">
+                Potongan dan sanksi payroll
+            </p>
+
+        </div>
+
+
+        {{-- KARYAWAN --}}
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+
+            <div class="flex justify-between items-center">
+                <p class="text-sm text-slate-400">
+                    Karyawan Aktif
+                </p>
+
+                <div class="bg-emerald-500/10 text-emerald-400 p-3 rounded-lg">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-bold text-white mt-5">
+                {{ number_format($jumlahKaryawan, 0, ',', '.') }}
+            </h2>
+
+            <p class="text-xs text-slate-500 mt-2">
+                Berdasarkan unit bisnis terpilih
+            </p>
+
+        </div>
+
+    </div>
+
+
+    {{-- CHART --}}
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
 
             <div>
-                <h3 class="font-bold text-lg text-slate-900">
-                    Grafik Pembayaran Gaji
+                <h3 class="text-lg font-bold text-white">
+                    Grafik Gaji Bersih Bulanan
                 </h3>
 
-                <p class="text-sm text-slate-500">
-                    Total gaji yang benar-benar dibayarkan setiap bulan.
+                <p class="text-sm text-slate-400 mt-1">
+                    Perkembangan total gaji bersih berdasarkan periode payroll.
                 </p>
             </div>
 
-            <select id="filterTahun"
-                class="bg-white text-slate-800 border border-slate-200 rounded-lg px-3 py-2 text-sm">
+            <div class="text-sm text-slate-400 bg-slate-800 px-4 py-2 rounded-lg">
+                Tahun {{ $year }}
+            </div>
 
-                <option value="2026">2026</option>
-                <option value="2027">2027</option>
-
-            </select>
         </div>
 
-        <div class="h-80">
+        <div class="relative h-80">
             <canvas id="payrollChart"></canvas>
         </div>
 
     </div>
 
-    <!-- PAYMENT SUMMARY -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
 
-        <div class="p-6 border-b border-slate-100">
-            <h3 class="font-bold text-lg text-slate-900">
-                Ringkasan Pembayaran
-            </h3>
+    {{-- PAYROLL TABLE --}}
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
 
-            <p class="text-sm text-slate-500 mt-1">
-                Contoh data pembayaran karyawan.
-            </p>
+        <div class="p-6 border-b border-slate-800">
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+
+                <div>
+                    <h3 class="text-lg font-bold text-white">
+                        Ringkasan Payroll
+                    </h3>
+
+                    <p class="text-sm text-slate-400 mt-1">
+                        Daftar slip gaji berdasarkan filter yang dipilih.
+                    </p>
+                </div>
+
+                <div class="text-xs text-slate-400">
+                    {{ $payrolls->count() }} data payroll
+                </div>
+
+            </div>
+
         </div>
+
 
         <div class="overflow-x-auto">
 
             <table class="w-full text-sm text-left">
 
-                <thead class="bg-slate-50 text-slate-500">
+                <thead class="bg-slate-800/70 text-slate-400">
+
                     <tr>
-                        <th class="px-6 py-4">Karyawan</th>
-                        <th class="px-6 py-4">Instansi</th>
-                        <th class="px-6 py-4">Gaji Bersih</th>
-                        <th class="px-6 py-4">Sudah Dibayar</th>
-                        <th class="px-6 py-4">Sisa</th>
+                        <th class="px-6 py-4 font-semibold">No.</th>
+                        <th class="px-6 py-4 font-semibold">Karyawan</th>
+                        <th class="px-6 py-4 font-semibold">Unit Bisnis</th>
+                        <th class="px-6 py-4 font-semibold">Periode</th>
+                        <th class="px-6 py-4 font-semibold">Gaji Bersih</th>
+                        <th class="px-6 py-4 font-semibold">Sudah Diambil</th>
+                        <th class="px-6 py-4 font-semibold">Sisa Gaji</th>
+                        <th class="px-6 py-4 font-semibold">Status</th>
                     </tr>
+
                 </thead>
 
-                <tbody id="paymentTable"
-                    class="divide-y divide-slate-100 text-slate-700">
+
+                <tbody class="divide-y divide-slate-800 text-slate-300">
+
+                    @forelse ($payrolls as $index => $payroll)
+
+                        <tr class="hover:bg-slate-800/50 transition">
+
+                            <td class="px-6 py-4 text-slate-500">
+                                {{ $index + 1 }}
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <div class="font-semibold text-white">
+                                    {{ $payroll->employee->name ?? '-' }}
+                                </div>
+                            </td>
+
+                            <td class="px-6 py-4">
+                                {{ $payroll->employee->businessUnit->name ?? '-' }}
+                            </td>
+
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {{ $monthNames[$payroll->period_month] ?? '-' }}
+                                {{ $payroll->period_year }}
+                            </td>
+
+                            <td class="px-6 py-4 font-semibold text-white whitespace-nowrap">
+                                {{ $formatRupiah($payroll->net_amount) }}
+                            </td>
+
+                            <td class="px-6 py-4 text-amber-300 whitespace-nowrap">
+                                {{ $formatRupiah($payroll->advance_amount ?? 0) }}
+                            </td>
+
+                            <td class="px-6 py-4 text-cyan-300 whitespace-nowrap">
+                                {{ $formatRupiah(max(0, $payroll->net_amount - ($payroll->advance_amount ?? 0))) }}
+                            </td>
+
+                            <td class="px-6 py-4">
+
+                                @if ($payroll->status === 'draft')
+
+                                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400">
+                                        Draft
+                                    </span>
+
+                                @elseif ($payroll->status === 'paid')
+
+                                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400">
+                                        Paid
+                                    </span>
+
+                                @else
+
+                                    <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-700 text-slate-300">
+                                        {{ ucfirst($payroll->status) }}
+                                    </span>
+
+                                @endif
+
+                            </td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="8"
+                                class="px-6 py-12 text-center text-slate-500">
+
+                                <div class="flex flex-col items-center gap-3">
+
+                                    <i data-lucide="folder-open"
+                                       class="w-10 h-10 text-slate-600"></i>
+
+                                    <p>
+                                        Belum ada data payroll pada periode ini.
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                    @endforelse
+
                 </tbody>
 
             </table>
@@ -188,225 +406,140 @@
 
 @endsection
 
+
 @push('scripts')
+
 <script type="module">
 
-// ========================================
-// DATA CONTOH
-// ========================================
+const monthlyData = @json($monthlyData);
 
-const payrollData = [
-    {
-        name: 'Rafly',
-        unit: 'spot1',
-        salary: 2560000,
-        paid: 960000,
-        deduction: 80000,
-        employees: 1,
-        monthly: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 960000, 0]
-    },
-    {
-        name: 'Karyawan B',
-        unit: 'spot2',
-        salary: 2500000,
-        paid: 2000000,
-        deduction: 100000,
-        employees: 1,
-        monthly: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2000000, 0]
-    }
-];
-
-// ========================================
-// FORMAT RUPIAH
-// ========================================
-
-const rupiah = value =>
-    new Intl.NumberFormat('id-ID', {
+const rupiah = (value) => {
+    return new Intl.NumberFormat('id-ID', {
         style: 'currency',
         currency: 'IDR',
         maximumFractionDigits: 0
     }).format(value);
+};
 
-// ========================================
-// CHART
-// ========================================
+const chartElement = document.getElementById('payrollChart');
 
-const ctx = document.getElementById('payrollChart');
+if (chartElement && window.Chart) {
 
-const chart = new window.Chart(ctx, {
+    new window.Chart(chartElement, {
 
-    type: 'bar',
+        type: 'bar',
 
-    data: {
-        labels: [
-            'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-            'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
-        ],
+        data: {
 
-        datasets: [{
-            label: 'Pembayaran Gaji',
-            data: Array(12).fill(0),
-            backgroundColor: '#315B91',
-            borderRadius: 6,
-            maxBarThickness: 38
-        }]
-    },
+            labels: [
+                'Jan', 'Feb', 'Mar', 'Apr',
+                'Mei', 'Jun', 'Jul', 'Agu',
+                'Sep', 'Okt', 'Nov', 'Des'
+            ],
 
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
+            datasets: [{
 
-        plugins: {
-            legend: {
-                display: false
-            },
+                label: 'Gaji Bersih',
 
-            tooltip: {
-                callbacks: {
-                    label: context => rupiah(context.raw)
-                }
-            }
+                data: monthlyData,
+
+                backgroundColor: '#3B82F6',
+
+                hoverBackgroundColor: '#60A5FA',
+
+                borderRadius: 7,
+
+                maxBarThickness: 42
+
+            }]
+
         },
 
-        scales: {
+        options: {
 
-            y: {
-                beginAtZero: true,
+            responsive: true,
 
-                ticks: {
-                    color: '#64748B',
-                    callback: value =>
-                        'Rp ' + value.toLocaleString('id-ID')
-                },
+            maintainAspectRatio: false,
 
-                grid: {
-                    color: '#F1F5F9'
-                }
+            interaction: {
+                intersect: false,
+                mode: 'index'
             },
 
-            x: {
-                ticks: {
-                    color: '#64748B'
+            plugins: {
+
+                legend: {
+                    display: false
                 },
 
-                grid: {
-                    display: false
+                tooltip: {
+
+                    backgroundColor: '#0F172A',
+
+                    titleColor: '#FFFFFF',
+
+                    bodyColor: '#CBD5E1',
+
+                    borderColor: '#334155',
+
+                    borderWidth: 1,
+
+                    padding: 12,
+
+                    callbacks: {
+
+                        label: function(context) {
+                            return 'Gaji Bersih: ' + rupiah(context.raw);
+                        }
+
+                    }
+
                 }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+
+                        color: '#94A3B8',
+
+                        callback: function(value) {
+                            return 'Rp ' + Number(value).toLocaleString('id-ID');
+                        }
+
+                    },
+
+                    grid: {
+                        color: 'rgba(148, 163, 184, 0.12)'
+                    }
+
+                },
+
+                x: {
+
+                    ticks: {
+                        color: '#94A3B8'
+                    },
+
+                    grid: {
+                        display: false
+                    }
+
+                }
+
             }
+
         }
-    }
-});
-
-// ========================================
-// UPDATE DASHBOARD
-// ========================================
-
-function updateDashboard() {
-
-    const unit = document.getElementById('filterInstansi').value;
-    const year = document.getElementById('filterTahun').value;
-
-    const filtered = payrollData.filter(item =>
-        unit === 'all' || item.unit === unit
-    );
-
-    // PERHITUNGAN STATISTIK
-
-    const totalSalary = filtered.reduce(
-        (sum, item) => sum + item.salary, 0
-    );
-
-    const totalPaid = filtered.reduce(
-        (sum, item) => sum + item.paid, 0
-    );
-
-    const totalDeduction = filtered.reduce(
-        (sum, item) => sum + item.deduction, 0
-    );
-
-    const totalEmployees = filtered.length;
-
-    // TAMPILKAN STATISTIK
-
-    document.getElementById('totalGaji').textContent =
-        rupiah(totalSalary);
-
-    document.getElementById('belumDibayar').textContent =
-        rupiah(totalSalary - totalPaid);
-
-    document.getElementById('totalPotongan').textContent =
-        rupiah(totalDeduction);
-
-    document.getElementById('jumlahKaryawan').textContent =
-        totalEmployees;
-
-    // PERHITUNGAN GRAFIK
-
-    const monthly = Array(12).fill(0);
-
-    filtered.forEach(item => {
-
-        item.monthly.forEach((amount, index) => {
-
-            monthly[index] += amount;
-
-        });
 
     });
 
-    chart.data.datasets[0].data = monthly;
-
-    chart.update();
-
-    // TABEL PEMBAYARAN
-
-    document.getElementById('paymentTable').innerHTML =
-
-        filtered.map(item => `
-
-            <tr class="hover:bg-slate-50 transition">
-
-                <td class="px-6 py-4 font-medium text-slate-900">
-                    ${item.name}
-                </td>
-
-                <td class="px-6 py-4">
-                    ${item.unit === 'spot1' ? 'SpotPhoto 1' : 'SpotPhoto 2'}
-                </td>
-
-                <td class="px-6 py-4">
-                    ${rupiah(item.salary)}
-                </td>
-
-                <td class="px-6 py-4 text-green-600 font-medium">
-                    ${rupiah(item.paid)}
-                </td>
-
-                <td class="px-6 py-4 text-orange-600 font-medium">
-                    ${rupiah(item.salary - item.paid)}
-                </td>
-
-            </tr>
-
-        `).join('');
-
 }
 
-// ========================================
-// EVENT FILTER
-// ========================================
-
-document.getElementById('filterInstansi')
-    .addEventListener('change', updateDashboard);
-
-document.getElementById('filterTahun')
-    .addEventListener('change', updateDashboard);
-
-// ========================================
-// INITIAL LOAD
-// ========================================
-
-updateDashboard();
-
 </script>
+
 @endpush

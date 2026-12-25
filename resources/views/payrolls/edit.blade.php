@@ -481,6 +481,26 @@
                     </p>
                 </div>
 
+                <div class="border-t border-slate-600 pt-5 space-y-4">
+                    <div>
+                        <label for="advance_amount" class="block text-sm text-slate-300 mb-2">Gaji Sudah Diambil</label>
+                        <input type="text" id="advance_amount" name="advance_amount"
+                               inputmode="numeric"
+                               value="{{ old('advance_amount', $payroll->advance_amount ?? 0) }}"
+                               class="field" placeholder="Contoh: 500.000">
+                        <p class="text-xs text-slate-400 mt-1">
+                            Total gaji yang sudah diterima sebelum pembayaran akhir.
+                        </p>
+                    </div>
+                    <div class="flex justify-between gap-4 text-slate-300">
+                        <span>Gaji Sudah Diambil</span>
+                        <strong id="summaryAdvance" class="text-amber-400">Rp0</strong>
+                    </div>
+                    <div class="bg-slate-900 rounded-lg p-5">
+                        <p class="text-sm text-slate-400">SISA GAJI YANG HARUS DIBAYARKAN</p>
+                        <p id="summaryRemaining" class="text-3xl font-bold text-cyan-400">Rp0</p>
+                    </div>
+                </div>
             </div>
 
         </section>
@@ -688,6 +708,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const gross = basic + earnings;
         const net = gross - deductions - sanctions;
+        const advanceAmount = number($('advance_amount').value);
+        const remainingSalary = net - advanceAmount;
 
         // TAMPILAN GAJI POKOK
         $('weekday_paid_days').value = weekdayPaid;
@@ -710,6 +732,10 @@ document.addEventListener('DOMContentLoaded', function () {
         $('summaryDeduction').textContent = rupiah(deductions);
         $('summarySanction').textContent = rupiah(sanctions);
         $('summaryNet').textContent = rupiah(net);
+        $('summaryAdvance').textContent = rupiah(advanceAmount);
+        $('summaryRemaining').textContent = rupiah(remainingSalary);
+        $('summaryRemaining').classList.toggle('text-rose-400', remainingSalary < 0);
+        $('summaryRemaining').classList.toggle('text-cyan-400', remainingSalary >= 0);
     }
 
     // MENGHITUNG HARI KALENDER
@@ -777,6 +803,18 @@ document.addEventListener('DOMContentLoaded', function () {
         calculate();
     });
 
+    // FORMAT DAN HITUNG GAJI YANG SUDAH DIAMBIL
+    $('advance_amount').value = new Intl.NumberFormat('id-ID')
+        .format(number($('advance_amount').value));
+
+    $('advance_amount').addEventListener('input', function () {
+        const raw = this.value.replace(/\D/g, '');
+        this.value = raw
+            ? new Intl.NumberFormat('id-ID').format(Number(raw))
+            : '0';
+        calculate();
+    });
+
     // PERUBAHAN HARI LIBUR
     [
         'weekday_holidays',
@@ -822,6 +860,8 @@ document.addEventListener('DOMContentLoaded', function () {
             alert('Lengkapi informasi karyawan dan periode gaji.');
             return;
         }
+
+        $('advance_amount').value = number($('advance_amount').value);
 
         document.querySelectorAll('.item-amount').forEach(input => {
             input.value = number(input.value);

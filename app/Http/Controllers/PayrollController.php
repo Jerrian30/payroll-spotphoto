@@ -71,10 +71,20 @@ class PayrollController extends Controller
             $employee->weekend_rate
         );
 
+        // Validasi gaji yang sudah diambil
+        $advanceAmount = (int) ($validated['advance_amount'] ?? 0);
+
+        if ($advanceAmount > max(0, $calculation['net'])) {
+            throw ValidationException::withMessages([
+                'advance_amount' => 'Gaji yang sudah diambil tidak boleh melebihi gaji bersih.',
+            ]);
+        }
+
         DB::transaction(function () use (
             $validated,
             $employee,
-            $calculation
+            $calculation,
+            $advanceAmount
         ) {
             $payroll = Payroll::create([
                 'late_minutes' => $validated['late_minutes'],
@@ -98,6 +108,9 @@ class PayrollController extends Controller
                 'deduction_amount' => $calculation['deductions'],
                 'sanction_amount' => $calculation['sanctions'],
                 'net_amount' => $calculation['net'],
+
+                // Gaji yang sudah diambil
+                'advance_amount' => $advanceAmount,
 
                 'status' => 'draft',
             ]);
@@ -192,13 +205,23 @@ class PayrollController extends Controller
             $weekendRate
         );
 
+        // Validasi gaji yang sudah diambil
+        $advanceAmount = (int) ($validated['advance_amount'] ?? 0);
+
+        if ($advanceAmount > max(0, $calculation['net'])) {
+            throw ValidationException::withMessages([
+                'advance_amount' => 'Gaji yang sudah diambil tidak boleh melebihi gaji bersih.',
+            ]);
+        }
+
         DB::transaction(function () use (
             $validated,
             $payroll,
             $employee,
             $weekdayRate,
             $weekendRate,
-            $calculation
+            $calculation,
+            $advanceAmount
         ) {
             $payroll->update([
                 'late_minutes' => $validated['late_minutes'],
@@ -222,6 +245,9 @@ class PayrollController extends Controller
                 'deduction_amount' => $calculation['deductions'],
                 'sanction_amount' => $calculation['sanctions'],
                 'net_amount' => $calculation['net'],
+
+                // Gaji yang sudah diambil
+                'advance_amount' => $advanceAmount,
             ]);
 
             // Hapus rincian lama, lalu simpan rincian terbaru
@@ -303,6 +329,9 @@ class PayrollController extends Controller
             'weekday_holidays' => 'required|integer|min:0',
             'weekend_holidays' => 'required|integer|min:0',
             'late_minutes' => 'required|integer|min:0',
+
+            // Gaji yang sudah diambil
+            'advance_amount' => 'nullable|integer|min:0',
 
             'items' => 'nullable|array',
             'items.*.type' => 'required|in:earning,deduction,sanction',
@@ -396,29 +425,29 @@ class PayrollController extends Controller
     }
 
     /**
- * DOWNLOAD: PDF Slip Gaji
- */
-public function pdf(Payroll $payroll)
-{
-    $payroll->load([
-        'employee.businessUnit',
-        'employee.position',
-        'items'
-    ]);
+     * DOWNLOAD: PDF Slip Gaji
+     */
+    public function pdf(Payroll $payroll)
+    {
+        $payroll->load([
+            'employee.businessUnit',
+            'employee.position',
+            'items'
+        ]);
 
-    $pdf = Pdf::loadView('payrolls.pdf', compact('payroll'))
-        ->setPaper('a4', 'portrait');
+        $pdf = Pdf::loadView('payrolls.pdf', compact('payroll'))
+            ->setPaper('a4', 'portrait');
 
-    $employeeName = preg_replace(
-        '/[^A-Za-z0-9_-]/',
-        '_',
-        $payroll->employee->name ?? 'Karyawan'
-    );
+        $employeeName = preg_replace(
+            '/[^A-Za-z0-9_-]/',
+            '_',
+            $payroll->employee->name ?? 'Karyawan'
+        );
 
-    $filename = 'Slip-Gaji-' . $employeeName . '-'
-        . $payroll->period_month . '-'
-        . $payroll->period_year . '.pdf';
+        $filename = 'Slip-Gaji-' . $employeeName . '-'
+            . $payroll->period_month . '-'
+            . $payroll->period_year . '.pdf';
 
-    return $pdf->download($filename);
-}
+        return $pdf->download($filename);
+    }
 }

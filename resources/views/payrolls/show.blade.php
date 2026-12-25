@@ -404,6 +404,21 @@
 
             </div>
 
+            <div class="flex justify-between text-amber-300 border-t border-slate-700 pt-4">
+                <span>Gaji Sudah Diambil</span>
+                <strong>{{ $formatRupiah($payroll->advance_amount ?? 0) }}</strong>
+            </div>
+
+            <div class="border-t border-slate-600 pt-5">
+                <p class="text-sm text-slate-400">
+                    SISA GAJI YANG HARUS DIBAYARKAN
+                </p>
+
+                <p class="text-3xl font-bold text-cyan-400 mt-2">
+                    {{ $formatRupiah(max(0, $payroll->net_amount - ($payroll->advance_amount ?? 0))) }}
+                </p>
+            </div>
+
         </div>
 
     </section>
