@@ -21,7 +21,7 @@
 
 
 <div class="relative px-5 py-8 border-b border-slate-800
-            bg-gradient-to-b from-slate-900 to-slate-950
+            bg-linear-to-b from-slate-900 to-slate-950
             flex flex-col items-center justify-center text-center">
 
     {{-- LOGO --}}
