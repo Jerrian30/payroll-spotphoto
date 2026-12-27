@@ -6,6 +6,8 @@ use App\Models\EomScore;
 use App\Models\Employee;
 use App\Services\EomScoringService;
 use Illuminate\Http\Request;
+use App\Models\BusinessUnit;
+use App\Models\Position;
 
 class EomController extends Controller
 {
@@ -14,12 +16,32 @@ class EomController extends Controller
         $month = (int) $request->input('month', now()->month);
         $year = (int) $request->input('year', now()->year);
 
-        $results = $scoringService->calculate($month, $year);
+        $unitId = $request->filled('unit')
+            ? (int) $request->input('unit')
+            : null;
+
+        $positionId = $request->filled('position')
+            ? (int) $request->input('position')
+            : null;
+
+        $businessUnits = BusinessUnit::orderBy('name')->get();
+        $positions = Position::orderBy('name')->get();
+
+        $results = $scoringService->calculate(
+            $month,
+            $year,
+            $unitId,
+            $positionId
+        );
 
         return view('eom.index', compact(
             'results',
             'month',
-            'year'
+            'year',
+            'unitId',
+            'positionId',
+            'businessUnits',
+            'positions'
         ));
     }
 

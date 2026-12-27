@@ -62,13 +62,14 @@
     {{-- FILTER --}}
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
         <div class="flex items-center gap-2 mb-4">
-            <i data-lucide="calendar-days" class="w-5 h-5 text-blue-400"></i>
-            <h3 class="font-semibold text-white">Periode Penilaian</h3>
+            <i data-lucide="sliders-horizontal" class="w-5 h-5 text-blue-400"></i>
+            <h3 class="font-semibold text-white">Filter EOM</h3>
         </div>
 
         <form method="GET" action="{{ route('eom.index') }}"
-              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
 
+            {{-- BULAN --}}
             <div>
                 <label class="block text-sm text-slate-400 mb-2">Bulan</label>
                 <select name="month"
@@ -82,6 +83,7 @@
                 </select>
             </div>
 
+            {{-- TAHUN --}}
             <div>
                 <label class="block text-sm text-slate-400 mb-2">Tahun</label>
                 <input type="number" name="year"
@@ -90,15 +92,53 @@
                     class="w-full bg-slate-950 border border-slate-700 text-white rounded-lg px-3 py-2.5 focus:outline-none focus:border-blue-500">
             </div>
 
+            {{-- UNIT BISNIS --}}
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">Unit Bisnis</label>
+                <select name="unit"
+                    class="w-full bg-slate-950 border border-slate-700 text-white rounded-lg px-3 py-2.5 focus:outline-none focus:border-blue-500">
+
+                    <option value="">Semua Unit</option>
+
+                    @foreach($businessUnits as $businessUnit)
+                        <option value="{{ $businessUnit->id }}"
+                            {{ $unitId == $businessUnit->id ? 'selected' : '' }}>
+                            {{ $businessUnit->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            {{-- JABATAN --}}
+            <div>
+                <label class="block text-sm text-slate-400 mb-2">Jabatan</label>
+                <select name="position"
+                    class="w-full bg-slate-950 border border-slate-700 text-white rounded-lg px-3 py-2.5 focus:outline-none focus:border-blue-500">
+
+                    <option value="">Semua Jabatan</option>
+
+                    @foreach($positions as $position)
+                        <option value="{{ $position->id }}"
+                            {{ $positionId == $position->id ? 'selected' : '' }}>
+                            {{ $position->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            {{-- TOMBOL --}}
             <div class="flex items-end">
                 <button type="submit"
                     class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-lg px-4 py-2.5 transition flex items-center justify-center gap-2">
                     <i data-lucide="search" class="w-4 h-4"></i>
-                    Tampilkan Ranking
+                    Tampilkan
                 </button>
             </div>
+
         </form>
     </div>
+
+
 
     {{-- PERIODE --}}
     <div class="flex items-center justify-between">

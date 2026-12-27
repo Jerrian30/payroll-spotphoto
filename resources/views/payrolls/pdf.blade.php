@@ -228,7 +228,7 @@ body {
     <table width="100%" class="header">
         <tr>
             <td width="50%">
-                <div class="brand">SPOTPHOTO</div>
+                <img src="" alt="">
                 <div class="subtitle">
                     Self Photo Studio
                 </div>

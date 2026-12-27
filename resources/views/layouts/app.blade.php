@@ -19,14 +19,38 @@
     <!-- SIDEBAR -->
     <aside class="w-64 bg-slate-900 border-r border-slate-800 text-white flex flex-col shrink-0">
 
-        <div class="px-6 py-7 border-b border-slate-800">
-            <h1 class="text-2xl font-bold tracking-wide">
-                SPOTPHOTO
-            </h1>
-            <p class="text-xs text-slate-400 mt-1 tracking-wider">
-                PAYROLL MANAGEMENT
-            </p>
-        </div>
+
+<div class="relative px-5 py-8 border-b border-slate-800
+            bg-gradient-to-b from-slate-900 to-slate-950
+            flex flex-col items-center justify-center text-center">
+
+    {{-- LOGO --}}
+    <div class="relative flex items-center justify-center mb-4">
+        <div class="absolute w-32 h-16 bg-pink-500/10 blur-2xl rounded-full"></div>
+
+        <img src="{{ asset('images/logofix.PNG') }}"
+             alt="SpotPhoto Logo"
+             class="relative w-40 h-auto max-h-20 object-contain
+                    drop-shadow-[0_0_12px_rgba(236,72,153,0.25)]"
+                    style="width: 1000px">
+    </div>
+
+    {{-- ACCENT LINE --}}
+    <div class="w-12 h-0.5 rounded-full bg-linear-to-r
+                from-rose-500 to-pink-400 mb-3"></div>
+
+    {{-- SUBTITLE --}}
+    <p class="text-[10px] font-semibold text-slate-400
+              tracking-[0.25em] uppercase">
+        Payroll Management
+    </p>
+
+    <p class="text-[9px] text-slate-600 tracking-wider mt-1">
+        Employee Performance & Finance
+    </p>
+
+</div>
+
 
         <nav class="flex-1 px-4 py-6 space-y-2">
 
@@ -107,12 +131,12 @@
             </a>
 
             <!-- LAPORAN -->
-            <div class="flex items-center gap-3 px-3 py-3 rounded-lg text-slate-600 cursor-not-allowed"
-                 title="Halaman belum dibuat">
-                <i data-lucide="chart-no-axes-combined" class="w-5 h-5"></i>
+            <a href="{{ route('reports.index') }}"
+               class="flex items-center gap-3 px-3 py-3 rounded-lg transition
+               {{ request()->routeIs('reports.*') ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/30' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
                 <span>Laporan</span>
-                <span class="ml-auto text-[10px]">Soon</span>
-            </div>
+            </a>
 
         </nav>
 

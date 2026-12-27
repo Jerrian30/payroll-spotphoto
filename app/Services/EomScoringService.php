@@ -7,12 +7,34 @@ use App\Models\EomScore;
 
 class EomScoringService
 {
-    public function calculate(int $month, int $year): array
+
+    public function calculate(
+        int $month,
+        int $year,
+        ?int $unitId = null,
+        ?int $positionId = null
+    ): array
     {
-        $payrolls = Payroll::with('employee.businessUnit')
+        $payrollQuery = Payroll::with([
+            'employee.businessUnit',
+            'employee.position'
+        ])
             ->where('period_month', $month)
-            ->where('period_year', $year)
-            ->get();
+            ->where('period_year', $year);
+
+        if ($unitId) {
+            $payrollQuery->whereHas('employee', function ($query) use ($unitId) {
+                $query->where('business_unit_id', $unitId);
+            });
+        }
+
+        if ($positionId) {
+            $payrollQuery->whereHas('employee', function ($query) use ($positionId) {
+                $query->where('position_id', $positionId);
+            });
+        }
+
+        $payrolls = $payrollQuery->get();
 
         $manualScores = EomScore::where('period_month', $month)
             ->where('period_year', $year)
@@ -132,6 +154,7 @@ class EomScoringService
                     'employee_id' => $employee->id,
                     'employee_name' => $employee->name,
                     'business_unit' => $employee->businessUnit->name,
+                    'position' => $employee->position?->name ?? '-',
 
                     'raw' => [
                         'total_workdays' => $totalWorkdays,

@@ -8,6 +8,7 @@ use App\Http\Controllers\BusinessUnitController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\EomController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReportController;
 
 Route::get('/', [DashboardController::class, 'index'])
     ->name('dashboard');
@@ -45,3 +46,16 @@ Route::get('/eom', [EomController::class, 'index'])
 
 Route::post('/eom/scores', [EomController::class, 'store'])
     ->name('eom.scores.store');
+
+    // Laporan Payroll
+Route::get('/reports', [ReportController::class, 'index'])
+    ->name('reports.index');
+
+Route::get('/reports/unit-pdf', [ReportController::class, 'unitPdf'])
+    ->name('reports.unit-pdf');
+
+Route::get('/reports/slips-pdf', [ReportController::class, 'slipsPdf'])
+    ->name('reports.slips-pdf');
+
+Route::get('/reports/overall-pdf', [ReportController::class, 'overallPdf'])
+    ->name('reports.overall-pdf');
