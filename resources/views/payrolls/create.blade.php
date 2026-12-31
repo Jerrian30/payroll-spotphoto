@@ -824,11 +824,6 @@ document.addEventListener('DOMContentLoaded', function () {
     addRow('earning', 'Bonus Rame');
     addRow('earning', 'Bonus Keychain');
 
-    addRow('deduction', 'Maintenance');
-    addRow('deduction', 'Keterlambatan');
-    addRow('deduction', 'Pulang Awal');
-
-    addRow('sanction', 'Pelanggaran SOP');
 
     // INISIALISASI TARIF JIKA KARYAWAN SUDAH DIPILIH
     if ($('employee_id').value) {

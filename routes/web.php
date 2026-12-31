@@ -9,6 +9,10 @@ use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\EomController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\InventoryCategoryController;
+use App\Http\Controllers\InventoryItemController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\InventoryPurchaseController;
 
 Route::get('/', [DashboardController::class, 'index'])
     ->name('dashboard');
@@ -59,3 +63,27 @@ Route::get('/reports/slips-pdf', [ReportController::class, 'slipsPdf'])
 
 Route::get('/reports/overall-pdf', [ReportController::class, 'overallPdf'])
     ->name('reports.overall-pdf');
+
+    Route::prefix('inventory')->name('inventory.')->group(function () {
+
+    Route::resource('categories', InventoryCategoryController::class);
+
+    Route::resource('items', InventoryItemController::class);
+
+});
+
+Route::prefix('inventory')->name('inventory.')->group(function () {
+
+    Route::resource('categories', InventoryCategoryController::class);
+
+    Route::resource('items', InventoryItemController::class);
+
+});
+Route::prefix('inventory')->name('inventory.')->group(function () {
+    Route::resource('categories', InventoryCategoryController::class);
+    Route::resource('items', InventoryItemController::class);
+    Route::resource('suppliers', SupplierController::class);
+    Route::resource('purchases', InventoryPurchaseController::class)
+    ->only(['index', 'create', 'store', 'show', 'destroy']);
+});
+

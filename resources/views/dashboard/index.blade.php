@@ -48,10 +48,12 @@
         </div>
 
         {{-- FILTER --}}
-        <form method="GET"
-              action="{{ route('dashboard') }}"
-              class="flex flex-wrap items-center gap-3">
 
+        <form method="GET"
+            action="{{ route('dashboard') }}"
+            class="flex flex-wrap items-center gap-3">
+
+            {{-- FILTER UNIT --}}
             <select name="unit"
                 class="bg-slate-800 text-white border border-slate-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500">
 
@@ -66,6 +68,24 @@
 
             </select>
 
+            {{-- FILTER BULAN --}}
+            <select name="month"
+                class="bg-slate-800 text-white border border-slate-700 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500">
+
+                <option value="all" {{ $month === 'all' ? 'selected' : '' }}>
+                    Semua Bulan
+                </option>
+
+                @foreach (range(1, 12) as $m)
+                    <option value="{{ $m }}"
+                        {{ (string) $month === (string) $m ? 'selected' : '' }}>
+                        {{ \Carbon\Carbon::create()->month($m)->translatedFormat('F') }}
+                    </option>
+                @endforeach
+
+            </select>
+
+            {{-- FILTER TAHUN --}}
             <input
                 type="number"
                 name="year"
@@ -81,6 +101,7 @@
             </button>
 
         </form>
+
 
     </div>
 

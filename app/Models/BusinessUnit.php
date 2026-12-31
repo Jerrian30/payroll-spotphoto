@@ -21,4 +21,14 @@ class BusinessUnit extends Model
     {
         return $this->hasMany(Employee::class);
     }
+
+    public function inventoryCategories(): HasMany
+    {
+        return $this->hasMany(InventoryCategory::class);
+    }
+
+    public function inventoryItems(): HasMany
+    {
+        return $this->hasMany(InventoryItem::class);
+    }
 }

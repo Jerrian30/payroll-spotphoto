@@ -9,23 +9,64 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\BusinessUnit;
 
 class PayrollController extends Controller
 {
     /**
      * READ: Daftar seluruh payroll
      */
-    public function index()
-    {
-        $payrolls = Payroll::with([
-            'employee.businessUnit',
-            'items'
-        ])
-            ->latest()
-            ->paginate(10);
 
-        return view('payrolls.index', compact('payrolls'));
+public function index(Request $request)
+{
+    $request->validate([
+        'month' => 'nullable|integer|between:1,12',
+        'year' => 'nullable|integer|min:2020|max:2100',
+        'business_unit_id' => 'nullable|exists:business_units,id',
+    ]);
+
+    $query = Payroll::with([
+        'employee.businessUnit',
+        'items',
+    ]);
+
+    // Filter bulan
+    if ($request->filled('month')) {
+        $query->where('period_month', $request->month);
     }
+
+    // Filter tahun
+    if ($request->filled('year')) {
+        $query->where('period_year', $request->year);
+    }
+
+    // Filter unit bisnis
+    if ($request->filled('business_unit_id')) {
+        $query->whereHas('employee', function ($employeeQuery) use ($request) {
+            $employeeQuery->where(
+                'business_unit_id',
+                $request->business_unit_id
+            );
+        });
+    }
+
+    $payrolls = $query
+        ->orderByDesc('period_year')
+        ->orderByDesc('period_month')
+        ->latest('id')
+        ->paginate(10)
+        ->withQueryString();
+
+    $businessUnits = BusinessUnit::where('is_active', true)
+        ->orderBy('name')
+        ->get();
+
+    return view('payrolls.index', compact(
+        'payrolls',
+        'businessUnits'
+    ));
+}
+
 
     /**
      * CREATE: Form membuat payroll

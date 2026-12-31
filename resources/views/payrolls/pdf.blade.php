@@ -37,13 +37,13 @@
 body {
     font-family: DejaVu Sans, sans-serif;
     font-size: 8px;
-    color: #263244;
+    color: #292326;
     line-height: 1.25;
     margin: 0;
 }
 
 .header {
-    border-bottom: 2px solid #172554;
+    border-bottom: 2px solid #D987A2;
     padding-bottom: 8px;
     margin-bottom: 10px;
 }
@@ -51,31 +51,31 @@ body {
 .brand {
     font-size: 20px;
     font-weight: bold;
-    color: #172554;
+    color: #242124;
     letter-spacing: 2px;
 }
 
 .subtitle {
     font-size: 8px;
-    color: #64748b;
+    color: #8B777D;
 }
 
 .document-title {
     text-align: right;
     font-size: 16px;
     font-weight: bold;
-    color: #172554;
+    color: #242124;
 }
 
 .period {
     text-align: right;
-    color: #64748b;
+    color: #8B777D;
     font-size: 8px;
 }
 
 .section-title {
-    background: #172554;
-    color: white;
+    background: #242124;
+    color: #FFFFFF;
     padding: 5px 8px;
     font-size: 8px;
     font-weight: bold;
@@ -97,7 +97,7 @@ body {
 
 .employee-label {
     width: 85px;
-    color: #64748b;
+    color: #8B777D;
 }
 
 .detail-table {
@@ -110,16 +110,16 @@ body {
 }
 
 .detail-table th {
-    background: #e9eef5;
-    color: #334155;
+    background: #F5EBDD;
+    color: #292326;
     padding: 5px;
     text-align: left;
-    border: 1px solid #dce3ec;
+    border: 1px solid #E8D8D4;
 }
 
 .detail-table td {
     padding: 4px 5px;
-    border: 1px solid #dce3ec;
+    border: 1px solid #E8D8D4;
 }
 
 .right {
@@ -131,25 +131,25 @@ body {
 }
 
 .total-row {
-    background: #f1f5f9;
+    background: #F5EBDD;
     font-weight: bold;
 }
 
 .summary-table td {
     padding: 4px 7px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #E8D8D4;
 }
 
 .net-box {
     margin-top: 9px;
     padding: 9px 12px;
-    background: #172554;
-    color: white;
+    background: #D987A2;
+    color: #FFFFFF;
 }
 
 .net-label {
     font-size: 8px;
-    color: #cbd5e1;
+    color: #FFF5F5;
 }
 
 .net-amount {
@@ -166,17 +166,17 @@ body {
 
 .payment-summary td {
     padding: 6px 8px;
-    border: 1px solid #dce3ec;
+    border: 1px solid #E8D8D4;
 }
 
 .payment-summary .remaining-row {
-    background: #e0f2fe;
-    color: #075985;
+    background: #F8E5E9;
+    color: #793E54;
     font-weight: bold;
 }
 
 .note {
-    color: #64748b;
+    color: #8B777D;
     font-size: 8px;
 }
 
@@ -202,24 +202,25 @@ body {
     right: 0;
     text-align: center;
     font-size: 7px;
-    color: #94a3b8;
-    border-top: 1px solid #e2e8f0;
+    color: #A58D93;
+    border-top: 1px solid #E8D8D4;
     padding-top: 4px;
 }
 
 .earning {
-    color: #047857;
+    color: #B65D7A;
 }
 
 .deduction {
-    color: #be123c;
+    color: #292326;
 }
 
 .sanction {
-    color: #b45309;
+    color: #D987A2;
 }
 
 </style>
+
 </head>
 
 <body>
@@ -227,11 +228,12 @@ body {
     {{-- HEADER --}}
     <table width="100%" class="header">
         <tr>
-            <td width="50%">
-                <img src="" alt="">
-                <div class="subtitle">
-                    Self Photo Studio
-                </div>
+            <td width="50%" style="vertical-align: middle;">
+                <img
+                    src="{{ public_path('images/logofix.PNG') }}"
+                    alt="SpotPhoto"
+                    style="width: 130px; height: auto; object-fit: contain;"
+                >
             </td>
 
             <td width="50%">

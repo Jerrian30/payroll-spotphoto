@@ -12,13 +12,20 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $year = $request->integer('year', now()->year);
-        $unitId = $request->input('unit');
+        $month = $request->input('month', 'all');
+        $unitId = $request->input('unit', 'all');
 
         // Ambil payroll berdasarkan tahun
         $payrollQuery = Payroll::with('employee.businessUnit')
             ->where('period_year', $year);
 
-        if ($unitId && $unitId !== 'all') {
+        // Filter bulan
+        if ($month !== 'all') {
+            $payrollQuery->where('period_month', (int) $month);
+        }
+
+        // Filter unit bisnis
+        if ($unitId !== 'all') {
             $payrollQuery->whereHas('employee', function ($query) use ($unitId) {
                 $query->where('business_unit_id', $unitId);
             });
@@ -40,24 +47,25 @@ class DashboardController extends Controller
         // Jumlah karyawan aktif
         $employeeQuery = Employee::where('status', 'active');
 
-        if ($unitId && $unitId !== 'all') {
+        if ($unitId !== 'all') {
             $employeeQuery->where('business_unit_id', $unitId);
         }
 
         $jumlahKaryawan = $employeeQuery->count();
 
         // Data grafik Januari sampai Desember
-        $monthlyData = collect(range(1, 12))->map(function ($month) use ($payrolls) {
+        $monthlyData = collect(range(1, 12))->map(function ($m) use ($payrolls) {
             return $payrolls
-                ->where('period_month', $month)
+                ->where('period_month', $m)
                 ->sum('net_amount');
         })->values();
 
-        // Daftar unit bisnis untuk filter
+        // Daftar unit bisnis
         $businessUnits = BusinessUnit::orderBy('name')->get();
 
         return view('dashboard.index', compact(
             'year',
+            'month',
             'unitId',
             'payrolls',
             'totalGaji',

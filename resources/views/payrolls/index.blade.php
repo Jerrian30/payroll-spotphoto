@@ -59,6 +59,105 @@
         $totalNet = $payrolls->sum('net_amount');
     @endphp
 
+
+{{-- FILTER PAYROLL --}}
+<div class="bg-slate-800 border border-slate-700 rounded-2xl p-5">
+
+    <div class="mb-4">
+        <h2 class="text-lg font-semibold text-white">
+            Filter Payroll
+        </h2>
+        <p class="text-sm text-slate-400 mt-1">
+            Pilih periode dan unit bisnis untuk melihat data payroll.
+        </p>
+    </div>
+
+    <form action="{{ route('payrolls.index') }}"
+          method="GET"
+          class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+        {{-- Bulan --}}
+        <div>
+            <label class="block text-sm text-slate-400 mb-2">
+                Bulan
+            </label>
+
+            <select name="month"
+                    class="w-full rounded-xl bg-slate-900 border border-slate-600 text-white px-4 py-3">
+
+                <option value="">Semua Bulan</option>
+
+                @foreach(range(1, 12) as $month)
+                    <option value="{{ $month }}"
+                        @selected(request('month') == $month)>
+                        {{ \Carbon\Carbon::create()->month($month)->translatedFormat('F') }}
+                    </option>
+                @endforeach
+
+            </select>
+        </div>
+
+        {{-- Tahun --}}
+        <div>
+            <label class="block text-sm text-slate-400 mb-2">
+                Tahun
+            </label>
+
+            <select name="year"
+                    class="w-full rounded-xl bg-slate-900 border border-slate-600 text-white px-4 py-3">
+
+                <option value="">Semua Tahun</option>
+
+                @foreach(range(now()->year - 2, now()->year + 1) as $year)
+                    <option value="{{ $year }}"
+                        @selected(request('year') == $year)>
+                        {{ $year }}
+                    </option>
+                @endforeach
+
+            </select>
+        </div>
+
+        {{-- Unit Bisnis --}}
+        <div>
+            <label class="block text-sm text-slate-400 mb-2">
+                Unit Bisnis
+            </label>
+
+            <select name="business_unit_id"
+                    class="w-full rounded-xl bg-slate-900 border border-slate-600 text-white px-4 py-3">
+
+                <option value="">Semua Unit Bisnis</option>
+
+                @foreach($businessUnits as $unit)
+                    <option value="{{ $unit->id }}"
+                        @selected(request('business_unit_id') == $unit->id)>
+                        {{ $unit->name }}
+                    </option>
+                @endforeach
+
+            </select>
+        </div>
+
+        {{-- Tombol --}}
+        <div class="flex items-end gap-2">
+
+            <button type="submit"
+                    class="flex-1 rounded-xl bg-blue-600 hover:bg-blue-500 px-4 py-3 text-white font-semibold text-sm">
+                Terapkan
+            </button>
+
+            <a href="{{ route('payrolls.index') }}"
+               class="rounded-xl bg-slate-700 hover:bg-slate-600 px-4 py-3 text-white text-sm">
+                Reset
+            </a>
+
+        </div>
+
+    </form>
+</div>
+
+
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
 
         <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5">
